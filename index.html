@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Finance Planner - Skripsi</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #4361ee;
+        --success: #4caf50;
+        --warning: #ff9800;
+        --danger: #f44336;
+        --info: #2196f3;
+      }
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        padding-top: 20px;
+      }
+      .card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s;
+        margin-bottom: 20px;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+      }
+      .ai-header {
+        background: linear-gradient(90deg, var(--primary), #3a56d4);
+        color: white;
+        padding: 2rem;
+        border-radius: 15px 15px 0 0;
+      }
+      .form-control {
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+        padding: 12px 15px;
+      }
+      .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+      }
+      .btn-primary {
+        background: var(--primary);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+      .allocation-card {
+        border-left: 5px solid;
+        margin-bottom: 10px;
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+      }
+      .insight-item {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-left: 4px solid var(--primary);
+      }
+      .period-btn {
+        border: 2px solid #dee2e6;
+        margin: 5px;
+        border-radius: 8px;
+      }
+      .period-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+      .chart-container {
+        position: relative;
+        height: 300px;
+      }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+      <!-- Header -->
+      <div class="card mb-4">
+        <div class="ai-header">
+          <h1><i class="fas fa-brain"></i> AI Finance Planner</h1>
+          <p class="mb-0">
+            Sistem Rekomendasi Keuangan Personal Berbasis AI - Prototype Skripsi
+          </p>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- Input Section -->
+        <div class="col-lg-4 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h4 class="card-title">
+                <i class="fas fa-calculator"></i> Input Data Keuangan
+              </h4>
+
+              <div class="mb-3">
+                <label class="form-label">Pendapatan Bulanan (Rp)</label>
+                <input
+                  type="number"
+                  id="income"
+                  class="form-control"
+                  placeholder="Contoh: 5000000"
+                  value="5000000"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Pengeluaran Bulanan (Rp)</label>
+                <input
+                  type="number"
+                  id="expense"
+                  class="form-control"
+                  placeholder="Contoh: 3500000"
+                  value="3500000"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Target Tabungan (Rp)</label>
+                <input
+                  type="number"
+                  id="target"
+                  class="form-control"
+                  placeholder="Contoh: 10000000"
+                  value="10000000"
+                />
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Periode Perencanaan</label>
+                <div class="d-flex flex-wrap">
+                  <button class="btn period-btn active" data-period="1">
+                    1 Bulan
+                  </button>
+                  <button class="btn period-btn" data-period="3">
+                    3 Bulan
+                  </button>
+                  <button class="btn period-btn" data-period="6">
+                    6 Bulan
+                  </button>
+                  <button class="btn period-btn" data-period="12">
+                    1 Tahun
+                  </button>
+                </div>
+              </div>
+
+              <button id="calculateBtn" class="btn btn-primary w-100">
+                <i class="fas fa-robot"></i> Dapatkan Rekomendasi AI
+              </button>
+
+              <hr />
+
+              <h6><i class="fas fa-vial"></i> Data Contoh</h6>
+              <div class="d-grid gap-2">
+                <button
+                  class="btn btn-outline-secondary btn-sm sample-btn"
+                  data-sample="0"
+                >
+                  Mahasiswa (3jt income)
+                </button>
+                <button
+                  class="btn btn-outline-secondary btn-sm sample-btn"
+                  data-sample="1"
+                >
+                  Fresh Graduate (7.5jt income)
+                </button>
+                <button
+                  class="btn btn-outline-secondary btn-sm sample-btn"
+                  data-sample="2"
+                >
+                  Professional (15jt income)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Section -->
+        <div class="col-lg-8">
+          <!-- Chart & Summary -->
+          <div class="card mb-4">
+            <div class="card-body">
+              <h4><i class="fas fa-chart-pie"></i> Visualisasi Alokasi AI</h4>
+              <div class="chart-container">
+                <canvas id="financeChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <!-- Rekomendasi Detail -->
+            <div class="col-md-6 mb-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h4><i class="fas fa-list-check"></i> Rekomendasi Alokasi</h4>
+                  <div id="allocationsList">
+                    <!-- Akan diisi oleh JavaScript -->
+                    <div class="text-center text-muted py-5">
+                      <i class="fas fa-arrow-left fa-2x mb-3"></i>
+                      <p>Input data dan klik "Dapatkan Rekomendasi AI"</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="col-md-6 mb-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h4>
+                    <i class="fas fa-lightbulb"></i> AI Insights & Prediksi
+                  </h4>
+                  <div id="insightsContainer">
+                    <!-- Akan diisi oleh JavaScript -->
+                    <div class="text-center text-muted py-5">
+                      <i class="fas fa-brain fa-2x mb-3"></i>
+                      <p>Analisis AI akan muncul di sini</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Period Recommendation -->
+          <div class="card">
+            <div class="card-body">
+              <h4><i class="fas fa-calendar-alt"></i> Rekomendasi Periode</h4>
+              <div id="periodRecommendations">
+                <!-- Akan diisi oleh JavaScript -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="mt-4 text-center text-muted">
+        <p>
+          Prototype Skripsi - Sistem Rekomendasi Keuangan Berbasis AI |
+          Implementasi Rule-Based Expert System
+        </p>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentChart = null;
+        let currentPeriod = 1;
+
+        // SAMPLE DATA
+        const sampleData = [
+            {
+                income: 3000000,
+                expense: 2500000,
+                target: 5000000
+            },
+            {
+                income: 7500000,
+                expense: 6000000,
+                target: 15000000
+            },
+            {
+                income: 15000000,
+                expense: 11000000,
+                target: 30000000
+            }
+        ];
+
+        // Initialize - PASTIKAN DIJALANKAN
+        document.addEventListener("DOMContentLoaded", function () {
+            console.log("DOM Loaded - Initializing...");
+            
+            // Period button handler
+            document.querySelectorAll(".period-btn").forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+                    this.classList.add("active");
+                    currentPeriod = parseInt(this.dataset.period);
+                    console.log("Period changed to:", currentPeriod);
+                });
+            });
+
+            // Calculate button
+            document.getElementById("calculateBtn").addEventListener("click", function() {
+                console.log("Calculate button clicked");
+                calculateRecommendation();
+            });
+
+            // Sample data buttons
+            document.querySelectorAll(".sample-btn").forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    console.log("Sample button clicked:", this.dataset.sample);
+                    loadSampleData(parseInt(this.dataset.sample));
+                });
+            });
+
+            // Auto calculate on page load
+            console.log("Auto calculating on load...");
+            setTimeout(function() {
+                calculateRecommendation();
+            }, 500);
+        });
+
+        // Load sample data
+        function loadSampleData(index) {
+            console.log("Loading sample data index:", index);
+            const sample = sampleData[index];
+            document.getElementById("income").value = sample.income;
+            document.getElementById("expense").value = sample.expense;
+            document.getElementById("target").value = sample.target;
+
+            // Auto calculate
+            setTimeout(calculateRecommendation, 300);
+        }
+
+        // AI Recommendation Engine
+        function generateRecommendations(income, expense, target, period) {
+            console.log("Generating recommendations...");
+            const savings = income - expense;
+            
+            // Rule-based AI logic
+            let allocations = [];
+            let insights = [];
+            let periodRecommendations = [];
+
+            if (savings <= 0) {
+                // Scenario: Defisit
+                allocations = [
+                    { category: 'Kebutuhan Pokok', amount: income * 0.8, percentage: 80, color: '#4361ee' },
+                    { category: 'Hemat Biaya', amount: income * 0.2, percentage: 20, color: '#f44336' }
+                ];
+                
+                insights = [
+                    "⚠️ **Perhatian:** Pengeluaran melebihi pendapatan!",
+                    "💡 **Saran:** Prioritaskan pengurangan pengeluaran tidak penting",
+                    "📊 **Analisis:** Defisit Rp " + Math.abs(savings).toLocaleString('id-ID') + " per bulan"
+                ];
+            } else if (savings < income * 0.2) {
+                // Scenario: Savings < 20%
+                const basicNeeds = income * 0.6;
+                const savingAmount = savings * 0.7;
+                const emergency = savings * 0.3;
+                
+                allocations = [
+                    { category: 'Kebutuhan Pokok', amount: basicNeeds, percentage: 60, color: '#4361ee' },
+                    { category: 'Tabungan', amount: savingAmount, percentage: Math.round((savingAmount/income)*100), color: '#4caf50' },
+                    { category: 'Dana Darurat', amount: emergency, percentage: Math.round((emergency/income)*100), color: '#2196f3' }
+                ];
+                
+                insights = [
+                    "✅ **Status:** Keuangan stabil tapi tabungan terbatas",
+                    "💰 **Tips:** Cari tambahan pendapatan sampingan",
+                    "🎯 **Target:** Tingkatkan rasio tabungan ke minimal 20%"
+                ];
+            } else {
+                // Scenario: Healthy savings (>20%)
+                const basicNeeds = income * 0.5;
+                const savingAmount = savings * 0.4;
+                const investment = savings * 0.3;
+                const emergency = savings * 0.2;
+                const entertainment = savings * 0.1;
+                
+                allocations = [
+                    { category: 'Kebutuhan Pokok', amount: basicNeeds, percentage: 50, color: '#4361ee' },
+                    { category: 'Tabungan', amount: savingAmount, percentage: Math.round((savingAmount/income)*100), color: '#4caf50' },
+                    { category: 'Investasi', amount: investment, percentage: Math.round((investment/income)*100), color: '#ff9800' },
+                    { category: 'Dana Darurat', amount: emergency, percentage: Math.round((emergency/income)*100), color: '#2196f3' },
+                    { category: 'Hiburan', amount: entertainment, percentage: Math.round((entertainment/income)*100), color: '#9c27b0' }
+                ];
+                
+                insights = [
+                    "🚀 **Excellent!** Rasio tabungan sangat baik",
+                    "📈 **Saran:** Tingkatkan porsi investasi untuk pertumbuhan kekayaan",
+                    "🎓 **Edukasi:** Pertimbangkan diversifikasi investasi"
+                ];
+            }
+
+            // Calculate months to target
+            const monthlySaving = allocations.find(a => a.category === 'Tabungan')?.amount || savings * 0.3;
+            const monthsToTarget = target > 0 ? Math.ceil(target / monthlySaving) : 0;
+
+            // Generate period recommendations
+            if (period === 1) {
+                periodRecommendations = ["Fokus pada budgeting bulanan yang ketat", "Pantau pengeluaran harian"];
+            } else if (period === 3) {
+                periodRecommendations = ["Buat target tabungan 3 bulanan", "Evaluasi pengeluaran tiap bulan", "Sisihkan untuk dana tak terduga"];
+            } else if (period === 6) {
+                periodRecommendations = ["Rencanakan pembelian besar", "Tingkatkan porsi investasi", "Review asuransi jika diperlukan"];
+            } else {
+                periodRecommendations = ["Buat rencana keuangan tahunan", "Diversifikasi portofolio investasi", "Plan untuk goals besar (nikah, rumah, dll)"];
+            }
+
+            return {
+                success: true,
+                data: {
+                    total_income: income,
+                    total_expense: expense,
+                    total_allocated: allocations.reduce((sum, a) => sum + a.amount, 0),
+                    remaining: income - allocations.reduce((sum, a) => sum + a.amount, 0),
+                    allocations: allocations,
+                    insights: insights,
+                    period_recommendations: periodRecommendations,
+                    monthly_saving: monthlySaving,
+                    months_to_target: monthsToTarget,
+                    period: period
+                }
+            };
+        }
+
+        // Main calculation function
+        function calculateRecommendation() {
+            console.log("Starting calculation...");
+            
+            const income = parseInt(document.getElementById("income").value) || 0;
+            const expense = parseInt(document.getElementById("expense").value) || 0;
+            const target = parseInt(document.getElementById("target").value) || 0;
+
+            console.log("Inputs:", {income, expense, target, period: currentPeriod});
+
+            if (income <= 0) {
+                alert("Masukkan pendapatan yang valid");
+                return;
+            }
+
+            // Show loading
+            const btn = document.getElementById("calculateBtn");
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+            btn.disabled = true;
+
+            // Simulate AI processing delay
+            setTimeout(() => {
+                console.log("Generating AI recommendations...");
+                // Generate recommendations locally
+                const result = generateRecommendations(income, expense, target, currentPeriod);
+                
+                if (result.success) {
+                    console.log("Success! Displaying results...");
+                    displayResults(result.data);
+                } else {
+                    alert("Error: " + (result.error || "Terjadi kesalahan"));
+                }
+                
+                // Restore button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                console.log("Calculation complete!");
+            }, 800);
+        }
+
+        // Display results
+        function displayResults(data) {
+            console.log("Displaying results:", data);
+            
+            // Update chart
+            updateChart(data.allocations);
+
+            // Update allocations list
+            updateAllocationsList(data.allocations);
+
+            // Update insights
+            updateInsights(data);
+
+            // Update period recommendations
+            updatePeriodRecommendations(data);
+        }
+
+        // Update pie chart
+        function updateChart(allocations) {
+            console.log("Updating chart with:", allocations);
+            
+            const ctx = document.getElementById("financeChart").getContext("2d");
+
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const labels = allocations.map((a) => a.category);
+            const amounts = allocations.map((a) => a.amount);
+            const colors = allocations.map((a) => a.color);
+            const percentages = allocations.map((a) => a.percentage + "%");
+
+            currentChart = new Chart(ctx, {
+                type: "doughnut",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: amounts,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: "#fff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: "right",
+                            labels: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const label = context.label || "";
+                                    const value = context.raw || 0;
+                                    const percentage = percentages[context.dataIndex];
+                                    return `${label}: Rp ${value.toLocaleString('id-ID')} (${percentage})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            console.log("Chart updated!");
+        }
+
+        // Update allocations list
+        function updateAllocationsList(allocations) {
+            console.log("Updating allocations list...");
+            const container = document.getElementById("allocationsList");
+            let html = "";
+
+            allocations.forEach((allocation) => {
+                html += `
+                    <div class="allocation-card" style="border-left-color: ${allocation.color}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">${allocation.category}</h6>
+                                <small class="text-muted">${allocation.percentage}% dari pendapatan</small>
+                            </div>
+                            <div class="text-end">
+                                <h6 class="mb-0">Rp ${allocation.amount.toLocaleString('id-ID')}</h6>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            console.log("Allocations list updated!");
+        }
+
+        // Update insights
+        function updateInsights(data) {
+            console.log("Updating insights...");
+            const container = document.getElementById("insightsContainer");
+
+            let html = `
+                <div class="insight-item">
+                    <h6><i class="fas fa-bullseye"></i> Prediksi Target Tabungan</h6>
+                    <p class="mb-0">
+                        ${data.months_to_target > 0 ? 
+                            `Dengan menabung <strong>Rp ${data.monthly_saving.toLocaleString('id-ID')}/bulan</strong>, 
+                            target Anda akan tercapai dalam <strong>${data.months_to_target} bulan</strong>` :
+                            `Target tabungan: <strong>Rp ${document.getElementById("target").value.toLocaleString('id-ID')}</strong>`
+                        }
+                    </p>
+                </div>
+                
+                <div class="insight-item">
+                    <h6><i class="fas fa-chart-line"></i> Analisis Rasio Pengeluaran</h6>
+                    <p class="mb-0">
+                        Pengeluaran Anda adalah <strong>${Math.round((data.total_expense / data.total_income) * 100)}%</strong> dari pendapatan.
+                        ${data.remaining > 0 ? 
+                            `<span class="text-success">Sisa: Rp ${data.remaining.toLocaleString('id-ID')} dapat dialokasikan ulang</span>` : 
+                            '<span class="text-danger">Perhatikan: Pengeluaran melebihi pendapatan!</span>'
+                        }
+                    </p>
+                </div>
+            `;
+
+            data.insights.forEach((insight) => {
+                const icon = insight.includes("⚠️") ? "exclamation-triangle" :
+                            insight.includes("✅") ? "check-circle" :
+                            insight.includes("💡") ? "lightbulb" :
+                            insight.includes("🎯") ? "bullseye" :
+                            insight.includes("📊") ? "chart-bar" :
+                            insight.includes("💰") ? "money-bill-wave" :
+                            insight.includes("🎓") ? "graduation-cap" :
+                            insight.includes("📈") ? "chart-line" :
+                            insight.includes("🚀") ? "rocket" : "info-circle";
+
+                // Extract text without ** markers
+                let insightText = insight.replace(/\*\*/g, "");
+                let title = insightText.split(":")[0] || "Insight AI";
+                
+                html += `
+                    <div class="insight-item">
+                        <h6><i class="fas fa-${icon}"></i> ${title}</h6>
+                        <p class="mb-0">${insightText}</p>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            console.log("Insights updated!");
+        }
+
+        // Update period recommendations
+        function updatePeriodRecommendations(data) {
+            console.log("Updating period recommendations...");
+            const container = document.getElementById("periodRecommendations");
+
+            let html = `<div class="alert alert-info">
+                <h6><i class="fas fa-calendar-check"></i> Perencanaan ${data.period} Bulan</h6>
+                <p>Berikut strategi yang direkomendasikan AI untuk periode ${data.period} bulan:</p>
+                <ul>`;
+
+            data.period_recommendations.forEach((rec) => {
+                html += `<li>${rec}</li>`;
+            });
+
+            html += `</ul></div>`;
+
+            container.innerHTML = html;
+            console.log("Period recommendations updated!");
+        }
+    </script>
+</body>
+</html>
